@@ -125,8 +125,30 @@ runs:
         PREFIX="${RUNNER_TEMP:-/tmp}/xploitscan-cli"
         rm -rf "$PREFIX"
         mkdir -p "$PREFIX"
-        if ! npm install --prefix "$PREFIX" --no-audit --no-fund --omit=dev "xploitscan@${XPLOITSCAN_CLI_VERSION}"; then
+        # --ignore-scripts: no dependency lifecycle script runs on the
+        # runner. xploitscan and its dependency tree declare none (checked
+        # on 1.19.3), so the installed tree is identical without them.
+        # --registry pins the public npm registry, so a consumer's .npmrc
+        # cannot point the install at another registry whose signatures
+        # the check below would then verify against that registry's keys.
+        if ! npm install --prefix "$PREFIX" --ignore-scripts --registry=https://registry.npmjs.org/ --no-audit --no-fund --omit=dev "xploitscan@${XPLOITSCAN_CLI_VERSION}"; then
           echo "::error::XploitScan: failed to install xploitscan@${XPLOITSCAN_CLI_VERSION}."
+          exit 1
+        fi
+        # Supply-chain check before anything from the install runs: every
+        # installed package must carry a valid npm registry signature (and
+        # a valid provenance attestation where one exists). Fails closed.
+        if ! npm audit signatures --prefix "$PREFIX" --registry=https://registry.npmjs.org/; then
+          echo "::error::XploitScan: npm audit signatures failed for xploitscan@${XPLOITSCAN_CLI_VERSION} or one of its dependencies; refusing to run an unverified CLI."
+          exit 1
+        fi
+        # The installed release must be exactly the pinned one.
+        INSTALLED_CLI_VERSION=""
+        if [ -f "$PREFIX/node_modules/xploitscan/package.json" ]; then
+          INSTALLED_CLI_VERSION=$(node -p "require(process.argv[1]).version" "$PREFIX/node_modules/xploitscan/package.json")
+        fi
+        if [ "$INSTALLED_CLI_VERSION" != "$XPLOITSCAN_CLI_VERSION" ]; then
+          echo "::error::XploitScan: installed xploitscan version '${INSTALLED_CLI_VERSION}' does not match the pin ${XPLOITSCAN_CLI_VERSION}."
           exit 1
         fi
         CLI="$PREFIX/node_modules/.bin/xploitscan"
