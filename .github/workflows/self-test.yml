@@ -46,14 +46,14 @@ jobs:
           sarif-file: selftest-control.sarif
 
       # Step C: assertions. The expected counts and rule ids are tied to the
-      # 1.19.3 pin (and 1.18.16 for contrast). Update them with the next bump.
+      # 1.19.4 pin (and 1.18.16 for contrast). Update them with the next bump.
       - name: Assert self-test results
         shell: bash
         env:
           SAMPLE: .github/self-test/sample
           MAIN_SARIF: selftest-main.sarif
           CONTROL_SARIF: selftest-control.sarif
-          EXPECTED_VERSION: '1.19.3'
+          EXPECTED_VERSION: '1.19.4'
           OLD_VERSION: '1.18.16'
           MAIN_FINDINGS_COUNT: ${{ steps.selftest-main.outputs.findings-count }}
           MAIN_SARIF_OUTPUT: ${{ steps.selftest-main.outputs.sarif-file }}
@@ -173,7 +173,7 @@ jobs:
             for (const f of list) console.log(`  ${f.rule} ${f.id} line ${f.line} ${f.severity}`);
           }
           console.log('NOTE: VC106 (magic numbers / HTTP status codes) is a Pro rule and is not in the free CLI bundle,');
-          console.log('      so it cannot be exercised here without a paid API key. Only "no findings on 1.19.3" is asserted.');
+          console.log('      so it cannot be exercised here without a paid API key. Only "no findings on 1.19.4" is asserted.');
           check(`${NEW} has no findings on status.ts`, on(newScan, 'status.ts').length === 0, ids(on(newScan, 'status.ts')));
 
           console.log('--- ai: false');
