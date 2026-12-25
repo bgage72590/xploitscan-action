@@ -113,7 +113,7 @@ runs:
         # One exact CLI release. A later bump changes this line only; the
         # install and every scan below read the variable. Do not put a
         # semver range here.
-        XPLOITSCAN_CLI_VERSION: "1.19.3"
+        XPLOITSCAN_CLI_VERSION: "1.19.4"
       run: |
         # Install once into a temp prefix and reuse that binary. A failed
         # install fails the job. Swallowing it used to let the rest of the
@@ -127,7 +127,7 @@ runs:
         mkdir -p "$PREFIX"
         # --ignore-scripts: no dependency lifecycle script runs on the
         # runner. xploitscan and its dependency tree declare none (checked
-        # on 1.19.3), so the installed tree is identical without them.
+        # on 1.19.4), so the installed tree is identical without them.
         # --registry pins the public npm registry, so a consumer's .npmrc
         # cannot point the install at another registry whose signatures
         # the check below would then verify against that registry's keys.
