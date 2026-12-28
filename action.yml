@@ -35,7 +35,7 @@ inputs:
     required: false
     default: 'false'
   grade-vendored:
-    description: 'Count findings in vendored, generated, and documentation files (components/ui, __generated__, *.md) toward the grade and the failure threshold. Off by default — those findings are reported and uploaded to the Security tab either way. Set to true if you treat vendored code as yours to maintain. NOTE: this input is what the action grades by; `scan.gradeVendored` in .xploitscanrc does not apply here, because the action recomputes the grade from the scan JSON rather than using the CLI''s.'
+    description: 'Count findings in vendored, generated, documentation, and example files (components/ui, __generated__, *.md) toward the grade and the failure threshold. Off by default — those findings are reported and uploaded to the Security tab either way. Set to true if you treat vendored code as yours to maintain. NOTE: this input is what the action grades by; `scan.gradeVendored` in .xploitscanrc does not apply here, because the action recomputes the grade from the scan JSON rather than using the CLI''s.'
     required: false
     default: 'false'
   anthropic-api-key:
@@ -67,7 +67,7 @@ outputs:
     description: 'Findings that count toward the grade (excludes vendored/generated/documentation files). Includes info findings, which never fail the build.'
     value: ${{ steps.scan.outputs.graded-findings-count }}
   ungraded-count:
-    description: 'Findings in vendored, generated, or documentation files. Reported and uploaded in the SARIF, but not counted toward the grade or the failure threshold.'
+    description: 'Findings in vendored, generated, documentation, or example files. Reported and uploaded in the SARIF, but not counted toward the grade or the failure threshold.'
     value: ${{ steps.scan.outputs.ungraded-count }}
   quality-count:
     description: 'Code-quality findings (QA…). Never counted toward the grade or the severity counts; see fail-on-quality.'
@@ -255,9 +255,18 @@ runs:
                 if (id === 'ENTROPY' || id.indexOf('ENTROPY-') === 0) return 'ENTROPY';
                 return id || 'unknown';
               }
+              // Rules that say the same thing about the same line: one hole is
+              // deducted once. All of them stay in the counts.
+              var SAME = { VC007: ['VC063'], VC065: ['VC003'], MFA001: ['VC003', 'VC065'] };
+              var reported = new Set();
+              findings.forEach(function (x) { reported.add(x.rule + ':' + x.file + ':' + x.line); });
+              function repeats(x) {
+                return (SAME[x.rule] || []).some(function (rule) { return reported.has(rule + ':' + x.file + ':' + x.line); });
+              }
               var groups = new Map();
               for (var i = 0; i < findings.length; i++) {
                 var item = findings[i];
+                if (repeats(item)) continue;
                 var key = ruleFamily(item);
                 var bucket = groups.get(key);
                 if (bucket) bucket.push({ item: item, i: i });
