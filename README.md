@@ -137,6 +137,8 @@ If you run a polyglot repo, the action will still scan and skip files it doesn't
 
 MIT — see [LICENSE](./LICENSE).
 
+**Paid Rules notice (effective January 13, 2027):** When you supply an `XPLOITSCAN_API_KEY` on a paid plan or free trial, the client downloads XploitScan’s Paid Rules bundle. The Paid Rules are proprietary to Cipherline LLC and are **not** covered by the MIT License. They may be used only while your paid or trial access is active, must not be redistributed or used to build a competing product, and local copies must be deleted within 30 days after paid access ends. See Section 8 of the [Terms of Service](https://xploitscan.com/terms).
+
 ---
 
 Built by [Cipherline LLC](https://xploitscan.com) — [admin@xploitscan.com](mailto:admin@xploitscan.com)
