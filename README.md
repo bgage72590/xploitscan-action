@@ -133,6 +133,10 @@ If you run a polyglot repo, the action will still scan and skip files it doesn't
 - [Pricing](https://xploitscan.com/pricing)
 - [Changelog](https://xploitscan.com/changelog)
 
+## Terms & Privacy
+
+Use of the hosted XploitScan service, API, and Paid Rules is governed by the [Terms of Service](https://xploitscan.com/terms) and [Privacy Policy](https://xploitscan.com/privacy). The public client package code and the 30 free rules included with it are licensed under the MIT License included in this package; the Paid Rules and hosted service are proprietary to Cipherline LLC.
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).
